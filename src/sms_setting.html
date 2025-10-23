@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SMS Settings</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+
+<body>
+  <div class="min-h-screen bg-gray-100 p-6">
+    <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow p-6">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-semibold text-gray-800">SMS Notification Settings</h2>
+        <button class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg shadow">
+          💾 Save Changes
+        </button>
+      </div>
+
+      <div class="space-y-5">
+        <!-- 1️⃣ Member Registration SMS -->
+        <div class="border rounded-xl p-4 flex flex-col md:flex-row md:items-center md:justify-between">
+          <div class="flex-1">
+            <p class="font-medium text-gray-800">Member Registration</p>
+            <p class="text-sm text-gray-500">Send a welcome SMS when a new member registers successfully.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 mt-3 md:mt-0">
+            <div>
+              <label class="block text-xs text-gray-500 mb-1">Timezone</label>
+              <select
+                class="border border-gray-300 rounded-md px-2 py-1 text-sm focus:ring focus:ring-green-300 outline-none">
+                <option>Asia/Dhaka (GMT+06:00)</option>
+                <option>Asia/Kolkata (GMT+05:30)</option>
+                <option>UTC (GMT+00:00)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs text-gray-500 mb-1">Send Time</label>
+              <input type="time"
+                class="border border-gray-300 rounded-md px-2 py-1 text-sm focus:ring focus:ring-green-300 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs text-gray-500 mb-1">Template</label>
+              <select
+                class="border border-gray-300 rounded-md px-2 py-1 text-sm focus:ring focus:ring-green-300 outline-none">
+                <option>Welcome SMS</option>
+                <option>Generic Greeting</option>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <label class="inline-flex items-center cursor-pointer">
+                <input type="checkbox" class="sr-only peer" checked />
+                <div
+                  class="w-10 h-5 bg-gray-300 peer-checked:bg-green-500 rounded-full relative transition-all duration-300">
+                  <div
+                    class="absolute w-4 h-4 bg-white rounded-full top-0.5 left-0.5 peer-checked:translate-x-5 transition-transform">
+                  </div>
+                </div>
+              </label>
+              <span class="text-sm text-gray-700">Enable</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2️⃣ Membership Expiry SMS -->
+        <div class="border rounded-xl p-4 flex flex-col md:flex-row md:items-center md:justify-between">
+          <div class="flex-1">
+            <p class="font-medium text-gray-800">Membership Expiry</p>
+            <p class="text-sm text-gray-500">Notify member when their membership is about to expire.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 mt-3 md:mt-0">
+            <div>
+              <label class="block text-xs text-gray-500 mb-1">Timezone</label>
+              <select
+                class="border border-gray-300 rounded-md px-2 py-1 text-sm focus:ring focus:ring-green-300 outline-none">
+                <option>Asia/Dhaka (GMT+06:00)</option>
+                <option>Asia/Kolkata (GMT+05:30)</option>
+                <option>UTC (GMT+00:00)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs text-gray-500 mb-1">Send Time</label>
+              <input type="time"
+                class="border border-gray-300 rounded-md px-2 py-1 text-sm focus:ring focus:ring-green-300 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs text-gray-500 mb-1">Template</label>
+              <select
+                class="border border-gray-300 rounded-md px-2 py-1 text-sm focus:ring focus:ring-green-300 outline-none">
+                <option>Membership Expiry</option>
+                <option>Reminder Alert</option>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <label class="inline-flex items-center cursor-pointer">
+                <input type="checkbox" class="sr-only peer" />
+                <div
+                  class="w-10 h-5 bg-gray-300 peer-checked:bg-green-500 rounded-full relative transition-all duration-300">
+                  <div
+                    class="absolute w-4 h-4 bg-white rounded-full top-0.5 left-0.5 peer-checked:translate-x-5 transition-transform">
+                  </div>
+                </div>
+              </label>
+              <span class="text-sm text-gray-700">Enable</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3️⃣ PT/GX Reminder SMS -->
+        <div class="border rounded-xl p-4 flex flex-col md:flex-row md:items-center md:justify-between">
+          <div class="flex-1">
+            <p class="font-medium text-gray-800">PT/GX Reminder</p>
+            <p class="text-sm text-gray-500">Send a reminder before a member’s PT or GX class starts.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 mt-3 md:mt-0">
+            <div>
+              <label class="block text-xs text-gray-500 mb-1">Timezone</label>
+              <select
+                class="border border-gray-300 rounded-md px-2 py-1 text-sm focus:ring focus:ring-green-300 outline-none">
+                <option>Asia/Dhaka (GMT+06:00)</option>
+                <option>Asia/Kolkata (GMT+05:30)</option>
+                <option>UTC (GMT+00:00)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs text-gray-500 mb-1">Send Time</label>
+              <input type="time"
+                class="border border-gray-300 rounded-md px-2 py-1 text-sm focus:ring focus:ring-green-300 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs text-gray-500 mb-1">Template</label>
+              <select
+                class="border border-gray-300 rounded-md px-2 py-1 text-sm focus:ring focus:ring-green-300 outline-none">
+                <option>PT Reminder</option>
+                <option>GX Reminder</option>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <label class="inline-flex items-center cursor-pointer">
+                <input type="checkbox" class="sr-only peer" checked />
+                <div
+                  class="w-10 h-5 bg-gray-300 peer-checked:bg-green-500 rounded-full relative transition-all duration-300">
+                  <div
+                    class="absolute w-4 h-4 bg-white rounded-full top-0.5 left-0.5 peer-checked:translate-x-5 transition-transform">
+                  </div>
+                </div>
+              </label>
+              <span class="text-sm text-gray-700">Enable</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>
