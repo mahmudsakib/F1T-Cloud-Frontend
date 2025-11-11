@@ -1,0 +1,261 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
+'use client'
+
+import AccessDenied from '@/components/access-denied'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Switch } from '@/components/ui/switch'
+import { TabsContent } from '@/components/ui/tabs'
+import { usePermission } from '@/hooks/use-permission'
+import { constData } from '@/lib/constData'
+import { GetQuery } from '@/lib/queries'
+import { AnyType } from '@/lib/types'
+import { useAuth } from '@/providers/auth-provider'
+import { Save } from 'lucide-react'
+import { useEffect, useState } from 'react'
+
+export default function SMSSettingsTab() {
+  const { activeBranch } = useAuth()
+
+  // Fetch templates
+  const { data: templatesResponse } = GetQuery('templates', {
+    params: { branches: activeBranch },
+  })
+
+  // Fetch timezones
+  const { data: timezonesResponse } = GetQuery('timezones', {
+    params: { is_active: true },
+  })
+
+  const { permission } = usePermission(['view_email_settings', 'edit_email_settings'])
+
+  const templates = templatesResponse?.data?.results?.filter(
+    (template: AnyType) => template?.template_type === constData.SMS
+  ) || []
+
+  const timezones = timezonesResponse?.data?.results || []
+
+  // Fetch auto-email settings
+  const { data: autoEmailSettingsResponse } = GetQuery('communication', {
+    pathname: 'auto-email-settings',
+  })
+
+  const autoEmailSettings = autoEmailSettingsResponse?.data?.results || []
+
+  // Fetch SMS settings
+  const { data: smsSettingsResponse } = GetQuery('communication', {
+    pathname: 'auto-sms-settings',
+  })
+
+  const smsSettingsFromAPI = smsSettingsResponse?.data?.results || []
+
+  // Email configs state
+  const [emailConfigs, setEmailConfigs] = useState({
+    birthday: { id: null, isEnable: false, templateId: '', sendTime: '09:00:00', timezone_str: '', type: 'BIRTHDAY' },
+    anniversary: { id: null, isEnable: false, templateId: '', sendTime: '09:00:00', timezone_str: '', type: 'ANNIVERSARY' },
+    welcome: { id: null, isEnable: false, templateId: '', sendTime: '09:00:00', timezone_str: '', type: 'WELCOME' },
+  })
+
+  // Populate email configs
+  useEffect(() => {
+    autoEmailSettings.forEach((setting: AnyType) => {
+      const type = setting?.settings_type?.toLowerCase()
+      if (!type) return
+
+      const configKey = type as keyof typeof emailConfigs
+      setEmailConfigs(prev => ({
+        ...prev,
+        [configKey]: {
+          id: setting?.id || prev[configKey].id,
+          isEnable: setting?.is_enabled ?? prev[configKey].isEnable,
+          templateId: setting?.template?.id?.toString() || prev[configKey].templateId,
+          sendTime: setting?.execution_time || prev[configKey].sendTime,
+          timezone_str: setting?.timezone_str || prev[configKey].timezone_str,
+          type: setting?.settings_type?.toUpperCase() || prev[configKey].type,
+        },
+      }))
+    })
+  }, [autoEmailSettings])
+
+  const handleEmailConfigChange = (
+    emailType: keyof typeof emailConfigs,
+    field: keyof (typeof emailConfigs)[keyof typeof emailConfigs],
+    value: string | boolean
+  ) => {
+    setEmailConfigs(prev => ({
+      ...prev,
+      [emailType]: { ...prev[emailType], [field]: value },
+    }))
+  }
+
+  // SMS settings state
+  const [smsSettings, setSmsSettings] = useState<Record<string, {
+    id?: number | null
+    isEnabled: boolean
+    timezone: string
+    sendTime: string
+    template: string
+  }>>({
+    member_registration: { id: null, isEnabled: false, timezone: '', sendTime: '', template: '' },
+    membership_expiry: { id: null, isEnabled: false, timezone: '', sendTime: '', template: '' },
+    pt_gx_reminder: { id: null, isEnabled: false, timezone: '', sendTime: '', template: '' },
+    membership_renewal: { id: null, isEnabled: false, timezone: '', sendTime: '', template: '' },
+    pt_session_booking: { id: null, isEnabled: false, timezone: '', sendTime: '', template: '' },
+    pt_session_reminder: { id: null, isEnabled: false, timezone: '', sendTime: '', template: '' },
+    gx_class_booking: { id: null, isEnabled: false, timezone: '', sendTime: '', template: '' },
+    gx_class_reminder: { id: null, isEnabled: false, timezone: '', sendTime: '', template: '' },
+    class_cancellation: { id: null, isEnabled: false, timezone: '', sendTime: '', template: '' },
+    waiting_for_gx_session: { id: null, isEnabled: false, timezone: '', sendTime: '', template: '' },
+  })
+
+  // Populate SMS settings from API
+  useEffect(() => {
+    if (smsSettingsFromAPI?.length) {
+      const updated: typeof smsSettings = { ...smsSettings }
+      smsSettingsFromAPI.forEach((setting: AnyType) => {
+        const key = setting?.settings_type?.toLowerCase()
+        if (!key) return
+        updated[key] = {
+          id: setting?.id,
+          isEnabled: setting?.is_enabled ?? false,
+          timezone: setting?.timezone_str || '',
+          sendTime: setting?.execution_time || '',
+          template: setting?.template?.id?.toString() || '',
+        }
+      })
+      setSmsSettings(updated)
+    }
+  }, [smsSettingsFromAPI])
+
+  const handleSMSSettingChange = (
+    key: string,
+    field: 'isEnabled' | 'timezone' | 'sendTime' | 'template',
+    value: string | boolean
+  ) => {
+    setSmsSettings(prev => ({
+      ...prev,
+      [key]: { ...prev[key], [field]: value },
+    }))
+  }
+
+  const getSMSSettingValue = (
+    key: string,
+    field: 'isEnabled' | 'timezone' | 'sendTime' | 'template'
+  ) => {
+    if (field === 'isEnabled') return smsSettings[key]?.[field] ?? false
+    return smsSettings[key]?.[field] || ''
+  }
+
+  const handleSaveSettings = async () => {
+    const settingsToSave = Object.entries(smsSettings).map(([key, value]) => ({
+      id: value.id,
+      settings_type: key.toUpperCase(),
+      is_enabled: value.isEnabled,
+      timezone_str: value.timezone,
+      execution_time: value.sendTime,
+      template: value.template && !isNaN(Number(value.template)) ? Number(value.template) : null,
+    }))
+
+    console.log('Settings to save:', settingsToSave)
+
+    // API call example
+    // await postRequest('communication/auto-sms-settings', settingsToSave)
+  }
+
+  // SMS Settings Config Array
+  const smsSettingsConfig = [
+    { id: 'member_registration', title: 'Member Registration', description: 'Send a welcome SMS when a new member registers successfully.', showTimezone: false, showTime: false, showTemplate: true },
+    { id: 'membership_expiry', title: 'Membership Expiry', description: 'Notify member when their membership is about to expire.', showTimezone: false, showTime: true, showTemplate: true },
+    { id: 'pt_gx_reminder', title: 'PT/GX Reminder', description: "Send a reminder before a member's PT or GX class starts.", showTimezone: false, showTime: true, showTemplate: true },
+    { id: 'membership_renewal', title: 'Membership Renewal', description: 'Notify members after renewal.', showTimezone: false, showTime: false, showTemplate: true },
+    { id: 'pt_session_booking', title: 'PT Session Booking', description: 'Notify trainer and member when a session is booked.', showTimezone: false, showTime: false, showTemplate: true },
+    { id: 'pt_session_reminder', title: 'PT Session Reminder', description: 'Reminder before session start.', showTimezone: false, showTime: true, showTemplate: true },
+    { id: 'gx_class_booking', title: 'GX Class Booking', description: 'Notify member after class booking.', showTimezone: false, showTime: false, showTemplate: true },
+    { id: 'gx_class_reminder', title: 'GX Class Reminder', description: 'Reminder before class.', showTimezone: false, showTime: true, showTemplate: true },
+    { id: 'class_cancellation', title: 'Class Cancellation', description: 'Notify all booked members immediately.', showTimezone: false, showTime: false, showTemplate: true },
+    { id: 'waiting_for_gx_session', title: 'Waiting for GX Session', description: 'Notify members on the waiting list when a spot opens up.', showTimezone: false, showTime: false, showTemplate: true },
+  ]
+
+  const renderSMSSettingRow = (config: typeof smsSettingsConfig[0]) => {
+    const isEnabled = getSMSSettingValue(config.id, 'isEnabled') as boolean
+    return (
+      <div key={config.id} className="p-4 space-y-2 lg:space-y-0 lg:flex items-center justify-between">
+        <div>
+          <div className="font-medium">{config.title}</div>
+          <p className="text-sm">{config.description}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          {config.showTimezone && (
+            <div className="min-w-64">
+              <Label>Timezone</Label>
+              <Select value={getSMSSettingValue(config.id, 'timezone') as string} onValueChange={(val) => handleSMSSettingChange(config.id, 'timezone', val)}>
+                <SelectTrigger className="w-64">
+                  <SelectValue placeholder="Select timezone" />
+                </SelectTrigger>
+                <SelectContent>
+                  {timezones.map((tz: AnyType) => (
+                    <SelectItem key={tz.id} value={tz.id}>{tz.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+          {config.showTime && (
+            <div className="flex items-center space-x-2 min-w-36">
+              <div>
+                <Label>Send / Before Time</Label>
+                <Input type="time" value={getSMSSettingValue(config.id, 'sendTime') as string} onChange={(e) => handleSMSSettingChange(config.id, 'sendTime', e.target.value)} className="w-32" />
+              </div>
+            </div>
+          )}
+          {config.showTemplate && (
+            <div className="min-w-64">
+              <Label>Template</Label>
+              <Select value={getSMSSettingValue(config.id, 'template') as string} onValueChange={(val) => handleSMSSettingChange(config.id, 'template', val)}>
+                <SelectTrigger className="w-64">
+                  <SelectValue placeholder="Select template" />
+                </SelectTrigger>
+                <SelectContent>
+                  {templates.map((template: AnyType) => (
+                    <SelectItem key={template.id} value={template.id}>{template.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+          <div className="flex items-center space-x-2 mt-4">
+            <Switch checked={isEnabled} onCheckedChange={(val) => handleSMSSettingChange(config.id, 'isEnabled', val)} />
+            <span className="text-sm w-16">{isEnabled ? 'Enable' : 'Disable'}</span>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <TabsContent value="setting">
+      {!permission?.view_email_settings ? (
+        <AccessDenied />
+      ) : (
+        <Card>
+          <CardHeader>
+            <div className="flex justify-between items-center">
+              <h2 className="text-lg font-semibold">SMS Settings</h2>
+              <Button onClick={handleSaveSettings}>
+                <Save className="h-4 w-4" />
+                Save Changes
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent className="pt-6">
+            <div className="border rounded-lg overflow-hidden">
+              <div className="divide-y">{smsSettingsConfig.map(renderSMSSettingRow)}</div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+    </TabsContent>
+  )
